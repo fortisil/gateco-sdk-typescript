@@ -98,6 +98,7 @@ export interface SecuredRetrieval {
   metadata: Record<string, unknown>;
   /** Filter-specific fields (present when mode is "filter"). */
   mode?: string;
+  /** `allowed` | `partial` | `denied` | `no_candidates` (the search returned nothing, no policy was evaluated; servers from 2026-11-11). */
   outcome?: string;
   matched_chunks?: number;
   allowed_chunks?: number;

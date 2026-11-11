@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.14.0] - 2026-11-11
+
+### Added
+- Retrieval `outcome` gains a fourth value, `no_candidates`: the search returned
+  nothing, so no policy was evaluated and nothing was allowed or denied. Servers
+  before 2026-11-11 recorded that case as `allowed` with 0 of 0 (dry-run finding 5).
+  `SecuredRetrieval.outcome` was already an open string, so older clients keep
+  parsing; `SecuredRetrieval.outcome` is documented with the new value.
+
 ## [1.13.0] - 2026-10-02
 
 ### Added
