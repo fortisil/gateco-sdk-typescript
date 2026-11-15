@@ -3,6 +3,10 @@
 ## [1.14.0] - 2026-11-11
 
 ### Added
+- Audit events carry `actor_type` (`user` or `api_key`) and `api_key_id`, so a call made
+  with a machine credential is attributed to the key in the audit log, not only in the
+  retrieval record; a refused end-user token is now its own audit event,
+  `subject_verification_refused`.
 - Retrieval `outcome` gains a fourth value, `no_candidates`: the search returned
   nothing, so no policy was evaluated and nothing was allowed or denied. Servers
   before 2026-11-11 recorded that case as `allowed` with 0 of 0 (dry-run finding 5).

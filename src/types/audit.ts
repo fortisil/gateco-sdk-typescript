@@ -44,6 +44,9 @@ export interface AuditEvent {
   event_type: string;
   actor_id?: string;
   actor_name?: string;
+  /** "user" or "api_key"; a machine call is attributed to its key (servers from 2026-11-15). */
+  actor_type?: string;
+  api_key_id?: string;
   principal_id?: string;
   details?: string;
   ip_address?: string;
@@ -66,6 +69,8 @@ export function parseAuditEvent(data: Record<string, unknown>): AuditEvent {
     event_type: data["event_type"] as string,
     actor_id: data["actor_id"] as string | undefined,
     actor_name: data["actor_name"] as string | undefined,
+    actor_type: data["actor_type"] as string | undefined,
+    api_key_id: data["api_key_id"] as string | undefined,
     principal_id: data["principal_id"] as string | undefined,
     details: data["details"] as string | undefined,
     ip_address: data["ip_address"] as string | undefined,
