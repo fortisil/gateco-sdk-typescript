@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.14.1] - 2026-11-17
+
+### Fixed
+- **The npm package now contains its build output.** Every release from 1.10.0 to 1.14.0 was
+  published without `dist/`: `package.json` had no `files` field and the package has no
+  `.npmignore`, so `npm publish` fell back to `.gitignore`, which lists `dist/`. The tarballs
+  held `src/` and `tests/` only, and `import "@gateco/sdk"` failed with
+  `ERR_MODULE_NOT_FOUND` on every one of them. `files` now names `dist`, `README.md`,
+  `CHANGELOG.md` and `LICENSE`, and the publish workflow refuses to publish a tarball that
+  does not list `dist/index.js`. No API change from 1.14.0.
+
 ## [1.14.0] - 2026-11-17
 
 ### Added
