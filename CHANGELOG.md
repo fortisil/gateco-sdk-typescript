@@ -3,6 +3,11 @@
 ## [1.14.0] - 2026-11-11
 
 ### Added
+- Source connections: `aclPreview(id)` returns what a source's imported sharing would
+  allow (documents, principals with access, unmatched and group entries, a sample, the
+  enforcement state and its caveats) and `setAclEnforcement(id, enabled)` turns that
+  sharing on or off as the retrieval policy for the source's documents, in one explicit
+  step. The sync never activates it; changes in the source apply at the next sync.
 - Audit events carry `actor_type` (`user` or `api_key`) and `api_key_id`, so a call made
   with a machine credential is attributed to the key in the audit log, not only in the
   retrieval record; a refused end-user token is now its own audit event,
