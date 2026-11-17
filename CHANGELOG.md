@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.14.0] - 2026-11-11
+## [1.14.0] - 2026-11-17
 
 ### Added
 - Source connections: `aclPreview(id)` returns what a source's imported sharing would
