@@ -1,9 +1,9 @@
 /**
- * Onboarding resource -- status and dismiss.
+ * Onboarding resource -- status, dismiss, and the starter policy.
  */
 
 import type { GatecoClient } from "../client.js";
-import type { OnboardingStatus } from "../types/onboarding.js";
+import type { OnboardingStatus, StarterPolicy } from "../types/onboarding.js";
 
 /** Namespace for onboarding endpoints. Accessed as `client.onboarding`. */
 export class OnboardingResource {
@@ -42,5 +42,35 @@ export class OnboardingResource {
    */
   async dismiss(): Promise<void> {
     await this.client._request("POST", "/api/onboarding/dismiss");
+  }
+
+  /**
+   * Create the organization's first policy, as a draft.
+   *
+   * Picks the one connected connector and the one principal group the
+   * organization has, and writes a draft policy allowing that group to read
+   * that connector's resources. It is **not** activated: nothing changes about
+   * what any retrieval returns until an administrator activates it.
+   *
+   * Throws a `ValidationError` when the organization is not in the state this
+   * can act on (no connected connector, no group, or a policy already
+   * exists). The error's `code` says which.
+   */
+  async starterPolicy(): Promise<StarterPolicy> {
+    const data = await this.client._request(
+      "POST",
+      "/api/onboarding/starter-policy",
+      {},
+    );
+    const raw = (data as Record<string, unknown>) ?? {};
+    const inner = (raw["data"] as Record<string, unknown>) ?? raw;
+    return {
+      policy_id: inner["policy_id"] as string,
+      status: inner["status"] as string,
+      connector_id: inner["connector_id"] as string,
+      connector_name: inner["connector_name"] as string,
+      group: inner["group"] as string,
+      activated: (inner["activated"] as boolean) ?? false,
+    };
   }
 }

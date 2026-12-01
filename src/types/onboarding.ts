@@ -18,3 +18,22 @@ export interface OnboardingStatus {
   dismissed: boolean;
   steps: OnboardingStep[];
 }
+
+/**
+ * What POST /api/onboarding/starter-policy returns.
+ *
+ * `activated` is always false. It is in the payload, rather than left
+ * implicit, so a caller reading only the response can see that the policy it
+ * just created is not yet enforcing anything.
+ */
+export interface StarterPolicy {
+  policy_id: string;
+  /** Lifecycle status of the created policy. Always `"draft"`. */
+  status: string;
+  connector_id: string;
+  connector_name: string;
+  /** The principal group the policy allows. */
+  group: string;
+  /** Always false: a starter policy is never activated by its creation. */
+  activated: boolean;
+}

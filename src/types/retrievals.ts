@@ -82,6 +82,25 @@ export interface FilterResult {
 }
 
 /** Full retrieval record returned by list / get / execute endpoints. */
+/**
+ * Why a retrieval returned what it did. `outcome_detail` is the field worth
+ * reading when a retrieval comes back empty: since 2026-11-30 it names the
+ * gate that stopped the results (the search matched nothing, the vectors are
+ * not registered with Gateco, there is no active policy, or policy denied
+ * them) instead of always blaming policy.
+ */
+export interface RetrievalDiagnostics {
+  candidates_fetched?: number;
+  candidates_allowed?: number;
+  candidates_denied?: number;
+  refill_rounds?: number;
+  policies_evaluated?: number;
+  active_denial_reasons?: string[];
+  metadata_resolution_mode?: string | null;
+  readiness_level?: number | null;
+  outcome_detail?: string;
+}
+
 export interface SecuredRetrieval {
   id: string;
   query?: string;
@@ -105,6 +124,7 @@ export interface SecuredRetrieval {
   denied_chunks?: number;
   results?: FilterResult[];
   denial_reasons?: string[];
+  diagnostics?: RetrievalDiagnostics;
   policy_trace?: PolicyTrace[];
   latency_ms?: number;
   search_mode?: string;
@@ -176,6 +196,7 @@ export function parseSecuredRetrieval(data: Record<string, unknown>): SecuredRet
     denied_chunks: data["denied_chunks"] as number | undefined,
     results: parsedResults,
     denial_reasons: data["denial_reasons"] as string[] | undefined,
+    diagnostics: (data["diagnostics"] as RetrievalDiagnostics | undefined) ?? undefined,
     policy_trace: Array.isArray(data["policy_trace"])
       ? (data["policy_trace"] as Record<string, unknown>[]).map(parsePolicyTrace)
       : undefined,
