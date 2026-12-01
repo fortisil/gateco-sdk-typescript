@@ -101,6 +101,15 @@ export class SourceConnectionsResource {
     return (await this.client._request("GET", `/api/source-connections/${id}`)) as unknown as SourceConnectionView;
   }
 
+  /**
+   * Disconnect a source and revoke the access it imported.
+   *
+   * Syncing stops, and the grants the source brought in are deleted: the
+   * imported ACL entries, the viewer relationships derived from them, and an
+   * active enforcement policy returns to draft. The documents and their source
+   * labels stay, so the source's content remains in the catalogue and is
+   * governed by your other policies, which deny by default.
+   */
   async delete(id: string): Promise<void> {
     await this.client._request("DELETE", `/api/source-connections/${id}`);
   }
