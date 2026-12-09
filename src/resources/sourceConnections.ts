@@ -6,6 +6,38 @@
 
 import type { GatecoClient } from "../client.js";
 
+/**
+ * What to do with a source's imported documents when it is disconnected.
+ *
+ * There is no default member on purpose: the choice is the customer's, and the
+ * server refuses a disconnect that does not state one.
+ */
+export type SourceDocumentDisposition = "delete_now" | "purge_after_retention";
+
+/** What a disconnect did. The document fields depend on the disposition. */
+export interface SourceDisconnectResult {
+  disposition: SourceDocumentDisposition;
+  revoked: {
+    entries_deleted: number;
+    relationships_removed: number;
+    policy_returned_to_draft: boolean;
+    open_labels_removed: number;
+    credential_destroyed: boolean;
+  };
+  /** delete_now only. */
+  documents_deleted?: number;
+  /** delete_now only. */
+  chunks_deleted?: number;
+  /** delete_now only: true when the vector store rejected the delete. */
+  vector_delete_failed?: boolean;
+  /** purge_after_retention only. */
+  documents_pending_purge?: number;
+  /** purge_after_retention only. */
+  retention_days?: number;
+  /** purge_after_retention only: ISO 8601. */
+  purge_due_at?: string;
+}
+
 export interface SourceConnectionView {
   id: string;
   name: string;
@@ -102,16 +134,35 @@ export class SourceConnectionsResource {
   }
 
   /**
-   * Disconnect a source and revoke the access it imported.
+   * Disconnect a source, revoke the access it imported, and act on its documents.
    *
-   * Syncing stops, and the grants the source brought in are deleted: the
-   * imported ACL entries, the viewer relationships derived from them, and an
-   * active enforcement policy returns to draft. The documents and their source
-   * labels stay, so the source's content remains in the catalogue and is
-   * governed by your other policies, which deny by default.
+   * Two things happen, and they are deliberately not symmetric.
+   *
+   * **Revocation is unconditional.** Syncing stops, and the grants the source
+   * brought in are deleted: the imported ACL entries, the viewer relationships
+   * derived from them, and an active enforcement policy returns to draft. No
+   * choice is offered, because a disconnected source must not keep granting
+   * access.
+   *
+   * **The documents need an explicit choice**, which is why `documents` is
+   * required and has no default. Deleting content is irreversible and the
+   * content is yours, so the server refuses a disconnect that does not state
+   * what to do with it.
+   *
+   * @param id - The source to disconnect.
+   * @param documents - `"delete_now"` deletes the imported documents, their
+   *   chunks and their vectors immediately. `"purge_after_retention"` leaves
+   *   them retrievable and schedules deletion after the retention window (30
+   *   days by default). There is no default: the choice is yours.
    */
-  async delete(id: string): Promise<void> {
-    await this.client._request("DELETE", `/api/source-connections/${id}`);
+  async delete(
+    id: string,
+    documents: SourceDocumentDisposition,
+  ): Promise<SourceDisconnectResult> {
+    return (await this.client._request(
+      "DELETE",
+      `/api/source-connections/${id}?documents=${encodeURIComponent(documents)}`,
+    )) as unknown as SourceDisconnectResult;
   }
 
   async test(id: string): Promise<{ ok: boolean; message: string }> {
