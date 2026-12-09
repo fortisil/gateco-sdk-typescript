@@ -197,3 +197,56 @@ describe("errorFromResponse", () => {
     expect(err.message).toBe("Connector abc not found");
   });
 });
+
+describe("every 403 is an AuthorizationError", () => {
+  /**
+   * STATUS_TO_ERROR had no 403 entry before 2026-12-09, so any 403 whose code
+   * was absent from CODE_TO_ERROR arrived as a bare GatecoError:
+   * API_KEY_SCOPE_MISSING, PRINCIPAL_NOT_ACTIVE and the SUBJECT_* family all
+   * did. `catch (e) { if (e instanceof AuthorizationError) }` written to mean
+   * "denied" silently missed every one of them, and a consumer is right to
+   * expect it to cover every denial.
+   */
+  const unmappedForbiddenCodes = [
+    "API_KEY_SCOPE_MISSING",
+    "PRINCIPAL_NOT_ACTIVE",
+    "SUBJECT_TOKEN_REQUIRED",
+    "SUBJECT_MISMATCH",
+    "SOME_CODE_WE_HAVE_NOT_INVENTED_YET",
+  ];
+
+  for (const code of unmappedForbiddenCodes) {
+    it(`maps an unmapped 403 (${code}) to AuthorizationError`, () => {
+      const err = errorFromResponse(403, { error: { code, message: "denied" } });
+      expect(err).toBeInstanceOf(AuthorizationError);
+      expect(err.code).toBe(code);
+      expect(err.statusCode).toBe(403);
+    });
+  }
+
+  it("still resolves EntitlementError by code, not by status", () => {
+    // EntitlementError is also a 403. Code lookup takes precedence, so the new
+    // status entry must not flatten it: isLimit and upgradeTo are what tell a
+    // customer whether to delete a resource or to upgrade.
+    const err = errorFromResponse(403, {
+      error: {
+        code: "ENTITLEMENT_REQUIRED",
+        message: "nope",
+        upgrade_to: "team",
+        reason: "feature_not_in_plan",
+      },
+    });
+    expect(err).toBeInstanceOf(EntitlementError);
+    expect((err as EntitlementError).upgradeTo).toBe("team");
+    expect((err as EntitlementError).isFeatureGate).toBe(true);
+  });
+
+  it("leaves 401 as AuthenticationError", () => {
+    // The control: if 403 had been added by widening something shared, a 401
+    // would have moved too, and "your credentials are wrong" would read as
+    // "you lack permission".
+    const err = errorFromResponse(401, { error: { code: "ANYTHING", message: "x" } });
+    expect(err).toBeInstanceOf(AuthenticationError);
+    expect(err).not.toBeInstanceOf(AuthorizationError);
+  });
+});

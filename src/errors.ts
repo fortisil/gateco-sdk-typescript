@@ -201,6 +201,13 @@ export class LlmKeyNotConfiguredError extends GatecoError {
 
 const STATUS_TO_ERROR: Record<number, typeof GatecoError> = {
   401: AuthenticationError,
+  // Every 403 is an authorization failure, whatever its code. Without this
+  // entry, any 403 whose code is not in CODE_TO_ERROR arrived as a bare
+  // GatecoError: API_KEY_SCOPE_MISSING, PRINCIPAL_NOT_ACTIVE and the SUBJECT_*
+  // family all did, so `catch (e) { if (e instanceof AuthorizationError) }`
+  // silently missed them. Code lookup still takes precedence, so
+  // EntitlementError's 403 is unaffected.
+  403: AuthorizationError,
   404: NotFoundError,
   409: ConflictError,
   422: ValidationError,
