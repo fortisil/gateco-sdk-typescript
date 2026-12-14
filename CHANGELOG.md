@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.15.0] - 2026-12-15
+
+### Changed
+- **`sources.delete()` takes a required second argument, `documents`**, and resolves to a
+  `SourceDisconnectResult` instead of `void`. Pass `"delete_now"` to delete the source's
+  imported documents, their chunks and their vectors immediately, or
+  `"purge_after_retention"` to leave them retrievable and schedule deletion after the
+  retention window (30 days by default). There is no default on either side: deleting
+  content is irreversible and the content is yours, so the server refuses a disconnect
+  that does not state what to do with it.
+  Revocation is unchanged and stays unconditional: syncing stops, the imported ACL
+  entries and the viewer relationships derived from them are deleted, and an active
+  enforcement policy returns to draft.
+  To migrate, `sources.delete(id)` becomes
+  `sources.delete(id, "purge_after_retention")` to keep the documents, or
+  `sources.delete(id, "delete_now")` to remove them. This is a compile error rather than
+  a runtime surprise for TypeScript consumers.
+
+### Added
+- `SourceDocumentDisposition` and `SourceDisconnectResult` types, exported for callers
+  that store the choice or the result.
+
 ## [1.14.1] - 2026-11-17
 
 ### Fixed
