@@ -44,4 +44,9 @@ export type { RunPreviewOptions, RunBatchPreviewOptions } from "./simulator.js";
 export { IngestionJobsResource } from "./ingestionJobs.js";
 export type { IngestionJobView } from "./ingestionJobs.js";
 export { SourceConnectionsResource } from "./sourceConnections.js";
-export type { SourceConnectionView, AclCoverageView } from "./sourceConnections.js";
+export type {
+  SourceConnectionView,
+  AclCoverageView,
+  SourceDocumentDisposition,
+  SourceDisconnectResult,
+} from "./sourceConnections.js";

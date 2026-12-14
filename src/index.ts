@@ -174,6 +174,16 @@ export type {
   CreateApiKeyResponse,
 } from "./types/index.js";
 
+// 1.15.0: the disconnect choice. A caller that stores the choice, or reads the result of
+// a disconnect, needs these at the package entry; they were reachable only from
+// ./resources/index.js before.
+export type {
+  SourceConnectionView,
+  AclCoverageView,
+  SourceDocumentDisposition,
+  SourceDisconnectResult,
+} from "./resources/index.js";
+
 // 1.13.0: label vocabularies (compile-time unions; the server already 422s anything else)
 export type { Classification, Sensitivity } from "./types/labels.js";
 export { CLASSIFICATIONS, SENSITIVITIES } from "./types/labels.js";
