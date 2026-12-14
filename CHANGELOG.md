@@ -21,6 +21,9 @@
 ### Added
 - `SourceDocumentDisposition` and `SourceDisconnectResult` types, exported for callers
   that store the choice or the result.
+- `AclEnforcementState`, `AclPreviewView` and `AclPreviewDocument`, the return types of
+  `sources.setAclEnforcement()` and `sources.aclPreview()`. They were declared but never
+  re-exported, so callers could not name what those two methods resolve to.
 
 ## [1.14.1] - 2026-11-17
 

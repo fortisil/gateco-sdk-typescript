@@ -49,4 +49,7 @@ export type {
   AclCoverageView,
   SourceDocumentDisposition,
   SourceDisconnectResult,
+  AclEnforcementState,
+  AclPreviewView,
+  AclPreviewDocument,
 } from "./sourceConnections.js";

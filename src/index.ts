@@ -182,6 +182,9 @@ export type {
   AclCoverageView,
   SourceDocumentDisposition,
   SourceDisconnectResult,
+  AclEnforcementState,
+  AclPreviewView,
+  AclPreviewDocument,
 } from "./resources/index.js";
 
 // 1.13.0: label vocabularies (compile-time unions; the server already 422s anything else)
