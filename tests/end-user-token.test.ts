@@ -10,7 +10,7 @@ function clientWithSpy() {
   return { client, spy };
 }
 
-function headersOf(spy: ReturnType<typeof vi.spyOn>): Record<string, string> {
+function headersOf(spy: ReturnType<typeof clientWithSpy>["spy"]): Record<string, string> {
   const opts = spy.mock.calls[0]![2] as { headers: Record<string, string> };
   return opts.headers;
 }

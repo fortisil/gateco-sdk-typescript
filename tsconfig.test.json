@@ -1,0 +1,16 @@
+{
+  // `tsconfig.json` excludes `tests`, so until 2026-12-14 NOTHING in that directory had ever
+  // been typechecked: not by `npm run typecheck`, not by `npm run build`. A type-level
+  // assertion written there (exports.test.ts carried one, with a comment claiming tsc checked
+  // it) could never fail. Found while closing the unexported-types defect in #128, where the
+  // guard meant to prevent exactly that defect proved inert. This config is the checked set:
+  // same compiler options as the build, plus the tests, emitting nothing.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "types": ["node"]
+  },
+  "include": ["src", "tests"],
+  "exclude": ["dist", "node_modules"]
+}

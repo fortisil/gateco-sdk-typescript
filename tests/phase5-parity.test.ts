@@ -5,7 +5,9 @@ import { GatecoClient } from "../src/client.js";
 const okJson = (body: unknown) =>
   new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("plan Phase 5: TypeScript SDK parity", () => {
   it("re-exports the two 1.8.0 resource classes from the root", () => {

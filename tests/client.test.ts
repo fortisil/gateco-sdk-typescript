@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { GatecoClient } from "../src/client.js";
 import { TokenManager } from "../src/auth.js";
-import { AuthenticationError, NotFoundError } from "../src/errors.js";
 
 describe("GatecoClient", () => {
   it("creates with default options", () => {

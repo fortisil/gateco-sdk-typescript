@@ -21,8 +21,10 @@ import {
   SENSITIVITIES,
 } from "../src/index.js";
 
-// Type-only imports — these must not be undefined at runtime for classes,
-// and must compile cleanly for types (checked by tsc --noEmit).
+// Type-only imports — these must not be undefined at runtime for classes, and must compile
+// cleanly for types. Checked by `npm run typecheck:tests` (tsconfig.test.json), NOT by
+// `tsc --noEmit`: the build config excludes `tests`, so this block was unchecked from the day
+// it was written until 2026-12-14. Dropping a name from src/index.ts is the negative control.
 import type {
   OrgSettings,
   UpdateOrgSettingsRequest,
