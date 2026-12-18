@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.15.1] - 2026-12-16
+
+### Fixed
+- **`identityProviders.applyPolicySuggestions()` now sends `suggestions_data`
+  and takes it as a required third argument.** Before 1.15.1 every call to this
+  method failed with HTTP 422: the server requires both `suggestion_ids` and
+  `suggestions_data` with at least one entry each, and the SDK sent only the
+  ids. Pass the suggestion objects returned by `suggestPolicies()` straight
+  through. An empty array for either argument now throws in the client instead
+  of making a request that cannot succeed.
+
 ## [1.15.0] - 2026-12-15
 
 ### Changed

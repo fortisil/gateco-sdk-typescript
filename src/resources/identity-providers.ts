@@ -157,17 +157,31 @@ export class IdentityProvidersResource {
   /**
    * Apply accepted policy suggestions as draft policies (Growth+ only).
    *
-   * @param suggestionIds  List of suggestion IDs to apply. Only accepted suggestions
-   *                       create policies; rejected IDs are ignored.
+   * Before 1.15.1 this method sent only `suggestion_ids` and every call failed
+   * with HTTP 422: the server requires `suggestions_data` too, both with
+   * `min_length=1`. Suggestions are not persisted between `suggestPolicies` and
+   * this call, so the server needs the bodies, not just the ids.
+   *
+   * @param suggestionIds   List of suggestion IDs to apply. Only accepted suggestions
+   *                        create policies; rejected IDs are ignored.
+   * @param suggestionsData The suggestion objects from `suggestPolicies`, passed
+   *                        straight through. Required and must be non-empty.
    */
   async applyPolicySuggestions(
     idpId: string,
     suggestionIds: string[],
+    suggestionsData: Record<string, unknown>[],
   ): Promise<Record<string, unknown>> {
+    if (suggestionIds.length === 0) {
+      throw new Error("suggestionIds must not be empty");
+    }
+    if (suggestionsData.length === 0) {
+      throw new Error("suggestionsData must not be empty");
+    }
     const data = await this.client._request(
       "POST",
       `/api/identity-providers/${idpId}/apply-policy-suggestions`,
-      { json: { suggestion_ids: suggestionIds } },
+      { json: { suggestion_ids: suggestionIds, suggestions_data: suggestionsData } },
     );
     return (data as Record<string, unknown>) ?? {};
   }
