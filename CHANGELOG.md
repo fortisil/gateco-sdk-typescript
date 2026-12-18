@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.15.1] - 2026-12-16
+## [1.15.1] - 2026-12-18
 
 ### Fixed
 - **`identityProviders.applyPolicySuggestions()` now sends `suggestions_data`
