@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseFilterResult, parseSecuredRetrieval } from "../src/types/retrievals";
+import { parseFilterResult, parseSecuredRetrieval } from "../src/types/retrievals.js";
 
 describe("parseFilterResult", () => {
   it("keeps the policy-decision fields the execute endpoint returns", () => {
