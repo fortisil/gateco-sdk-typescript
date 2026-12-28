@@ -51,7 +51,12 @@ function clientWithSpy() {
   return { client, spy };
 }
 
-function sentBody(spy: ReturnType<typeof vi.spyOn>): Payload {
+// The spy's own type, not a bare ReturnType<typeof vi.spyOn>. That alias resolves to
+// MockInstance<unknown[], unknown>, and MockInstance is invariant in its return type
+// (mockImplementation takes a function RETURNING it), so the real
+// MockInstance<unknown[], Promise<unknown>> is not assignable to it. Invisible until
+// #149 put tests/ inside a typechecked set; `npm test` never type-checked this file.
+function sentBody(spy: ReturnType<typeof clientWithSpy>["spy"]): Payload {
   const opts = spy.mock.calls[0]![2] as { json: Payload };
   return opts.json;
 }
